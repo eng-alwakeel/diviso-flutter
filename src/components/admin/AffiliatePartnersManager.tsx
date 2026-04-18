@@ -296,26 +296,36 @@ export function AffiliatePartnersManager() {
       return;
     }
 
-    setTestingPartner(partner.id);
-    
+    const url = partner.api_endpoint;
+    let parsed: URL;
     try {
-      // Simple connectivity test
-      const response = await fetch(partner.api_endpoint, {
-        method: 'HEAD',
-        mode: 'no-cors'
-      });
-      
-      toast({
-        title: 'اتصال ناجح',
-        description: `تم الاتصال بـ ${partner.name} بنجاح`
-      });
+      parsed = new URL(url);
+    } catch {
+      toast({ title: 'رابط غير صالح', description: 'تنسيق الرابط غير صحيح', variant: 'destructive' });
+      return;
+    }
+    if (parsed.protocol !== 'https:') {
+      toast({ title: 'رابط غير مسموح', description: 'يجب أن يبدأ الرابط بـ https://', variant: 'destructive' });
+      return;
+    }
+
+    setTestingPartner(partner.id);
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 5000);
+
+    try {
+      await fetch(url, { method: 'HEAD', mode: 'no-cors', signal: controller.signal });
+      toast({ title: 'اتصال ناجح', description: `تم الاتصال بـ ${partner.name} بنجاح` });
     } catch (error) {
+      const isTimeout = error instanceof Error && error.name === 'AbortError';
       toast({
-        title: 'فشل الاتصال',
-        description: 'تعذر الاتصال بخادم الشريك',
+        title: isTimeout ? 'انتهت المهلة' : 'فشل الاتصال',
+        description: isTimeout ? 'استغرق الاتصال وقتاً طويلاً' : 'تعذر الاتصال بخادم الشريك',
         variant: 'destructive'
       });
     } finally {
+      clearTimeout(timeout);
       setTestingPartner(null);
     }
   };

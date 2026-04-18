@@ -295,7 +295,7 @@ export function AdminBroadcastEmail() {
                     dangerouslySetInnerHTML={{
                       __html: DOMPurify.sanitize(bodyHtml || "<p class='text-muted-foreground'>لا يوجد محتوى</p>", {
                         ALLOWED_TAGS: ['p', 'h1', 'h2', 'h3', 'ul', 'li', 'strong', 'em', 'a', 'br', 'div', 'span'],
-                        ALLOWED_ATTR: ['href', 'class', 'style', 'target', 'rel'],
+                        ALLOWED_ATTR: ['href', 'class', 'target', 'rel'],
                         ALLOW_DATA_ATTR: false
                       }),
                     }}

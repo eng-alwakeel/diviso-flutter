@@ -60,25 +60,12 @@ export const AIGroupCategorySuggestions: React.FC<AIGroupCategorySuggestionsProp
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) throw new Error('Not authenticated');
 
-      const response = await fetch(`https://iwthriddasxzbjddpzzf.functions.supabase.co/suggest-group-categories`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session.access_token}`,
-        },
-        body: JSON.stringify({
-          groupType,
-          groupName,
-          expectedBudget,
-          memberCount
-        }),
+      const { data, error: fnError } = await supabase.functions.invoke('suggest-group-categories', {
+        body: { groupType, groupName, expectedBudget, memberCount },
+        headers: { Authorization: `Bearer ${session.access_token}` },
       });
 
-      if (!response.ok) {
-        throw new Error('Failed to fetch suggestions');
-      }
-
-      const data = await response.json();
+      if (fnError) throw fnError;
       setSuggestions(data);
       setSelectedCategories(data.suggestions.filter((s: CategorySuggestion) => s.confidence > 0.7));
     } catch (error) {
